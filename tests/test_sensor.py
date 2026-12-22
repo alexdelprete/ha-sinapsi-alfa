@@ -243,12 +243,12 @@ class TestSinapsiAlfaSensor:
     def test_device_info(self, power_sensor):
         """Test device_info returns correct dict."""
         info = power_sensor.device_info
-        assert info["manufacturer"] == "Sinapsi"
-        assert info["model"] == "Alfa"
-        assert info["name"] == TEST_NAME
-        assert info["serial_number"] == TEST_MAC
-        assert (DOMAIN, TEST_MAC) in info["identifiers"]
-        assert info["configuration_url"] == f"http://{TEST_HOST}"
+        assert info.manufacturer == "Sinapsi"
+        assert info.model == "Alfa"
+        assert info.name == TEST_NAME
+        assert info.serial_number == TEST_MAC
+        assert (DOMAIN, TEST_MAC) in info.identifiers
+        assert info.configuration_url == f"http://{TEST_HOST}"
 
     def test_handle_coordinator_update(self, power_sensor):
         """Test _handle_coordinator_update callback."""
