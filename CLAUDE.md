@@ -552,7 +552,7 @@ In addition to the shared Do's and Don'ts:
 - Mix sync/async code improperly
 
 <!-- BEGIN SHARED:repo-sync -->
-<!-- Synced by repo-sync on 2026-11-24 -->
+<!-- Synced by repo-sync on 2026-12-22 -->
 
 <!--
 ==============================================================================
@@ -903,9 +903,9 @@ Linting tools and settings are defined in `.pre-commit-config.yaml`:
 
 All hooks use `language: system` with `verbose: true` for visibility, and every tool
 runs through `uvx` at the exact release CI uses (`[tool.repo-sync.tool-versions]` in the template
-repo's `pyproject.toml`: ruff 0.17.3, ty 0.0.82,
+repo's `pyproject.toml`: ruff 0.17.5, ty 0.0.82,
 yamllint 1.38.0, pymarkdownlnt 0.9.39,
-zizmor 1.31.1). ruff and zizmor follow the versions Home Assistant core pins,
+zizmor 1.32.0). ruff and zizmor follow the versions Home Assistant core pins,
 moved by the template's daily `follow-ha.yml` after every integration's tests and lint pass on them;
 ty and pymarkdownlnt are bumped by hand there after a fleet-wide dry run.
 Template changes reach this repo as signed `repo-sync/propagate` pull requests opened by the
@@ -921,7 +921,7 @@ so the tests run against what Home Assistant ships: Dependabot ignores it, and t
 daily conflicts check opens an issue here when it differs (change it in `.repo-sync.yaml`, never
 in `pyproject.toml`, which sync rewrites). A range (`>=`, `~=`) stays with Dependabot.
 `pytest-homeassistant` (the test package Home Assistant core publishes with every release) is
-pinned fleet-wide to 2026.11.3; it pins `homeassistant` to that
+pinned fleet-wide to 2026.12.3; it pins `homeassistant` to that
 same release, and ty reads the types Home Assistant ships (`py.typed`; `homeassistant-stubs` is
 deprecated), so the type check and the tests see the same Home Assistant.
 
