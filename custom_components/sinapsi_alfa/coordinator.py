@@ -11,7 +11,11 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 from homeassistant.util import dt as dt_util
 
 from .api import SinapsiAlfaAPI, SinapsiConnectionError, SinapsiModbusError, SinapsiWarmupError
@@ -297,7 +301,8 @@ class SinapsiAlfaCoordinator(DataUpdateCoordinator[bool]):
                     "Device in warm-up phase, skipping update",
                 )
                 device_warmup = self._enable_repair_notification
-                raise UpdateFailed from ex
+                # Not an error either in the coordinator's own log line
+                raise UpdateFailedUnreachable(str(ex)) from ex
             except Exception as ex:
                 self.last_update_status = False
                 self._consecutive_failures += 1
@@ -360,7 +365,10 @@ class SinapsiAlfaCoordinator(DataUpdateCoordinator[bool]):
                     connection_failed = False
                 elif self._repair_issue_created:
                     connection_failed = True
-                raise UpdateFailed from ex
+                # A device that cannot be reached is logged once at info level
+                if isinstance(ex, SinapsiConnectionError):
+                    raise UpdateFailedUnreachable(str(ex)) from ex
+                raise UpdateFailed(str(ex)) from ex
 
             return self.last_update_status
         finally:

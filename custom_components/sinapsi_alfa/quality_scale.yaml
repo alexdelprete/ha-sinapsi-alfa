@@ -93,7 +93,7 @@ rules:
   integration-owner: done # @alexdelprete in manifest.json codeowners
 
   # Rule: If unavailable, log once when unavailable and once when back connected
-  log-when-unavailable: done # DataUpdateCoordinator handles this automatically
+  log-when-unavailable: done # UpdateFailedUnreachable: the coordinator logs it once at info
 
   # Rule: Number of parallel updates is specified
   parallel-updates:
