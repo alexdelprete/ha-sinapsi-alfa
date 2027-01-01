@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   test package published by Home Assistant core, replacing
   `pytest-homeassistant-custom-component`.
 - **Marketplace connectivity filter** - the manifest declares `modbus`.
+- **Repair issues in downloaded diagnostics are redacted** - from Home Assistant 2027.1 on, the
+  device name and the hosts no longer show in the repair issues that the file holds.
 
 ### Fixed
 

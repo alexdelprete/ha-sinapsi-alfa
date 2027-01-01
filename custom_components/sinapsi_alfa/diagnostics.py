@@ -29,6 +29,9 @@ TO_REDACT = {
     "mac",
 }
 
+# Keys to redact in the repair issues the download holds (read by Home Assistant 2027.1 and later)
+ISSUE_KEYS_TO_REDACT = {"device_name", "host", "modbus_host"}
+
 
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, config_entry: SinapsiAlfaConfigEntry
