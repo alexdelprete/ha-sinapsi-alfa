@@ -6,7 +6,7 @@ https://github.com/alexdelprete/ha-sinapsi-alfa
 from __future__ import annotations
 
 from datetime import timedelta
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -21,7 +21,16 @@ from custom_components.sinapsi_alfa.const import (
     DOMAIN,
     VERSION,
 )
-from custom_components.sinapsi_alfa.diagnostics import async_get_config_entry_diagnostics
+from custom_components.sinapsi_alfa.diagnostics import (
+    ISSUE_KEYS_TO_REDACT,
+    async_get_config_entry_diagnostics,
+)
+from custom_components.sinapsi_alfa.repairs import (
+    create_connection_issue,
+    create_modbus_conflict_issue,
+    create_warmup_issue,
+)
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from .conftest import TEST_HOST, TEST_MAC, TEST_NAME, TEST_PORT, TEST_SCAN_INTERVAL, TEST_TIMEOUT
@@ -303,3 +312,17 @@ class TestDiagnostics:
 
         coordinator = result["coordinator"]
         assert coordinator["update_interval_seconds"] is None
+
+
+def test_issue_placeholders_are_redacted() -> None:
+    """What identifies the installation is redacted in exported repair issues."""
+    with patch("custom_components.sinapsi_alfa.repairs.ir.async_create_issue") as create:
+        create_connection_issue(MagicMock(), "id", "secret name", "secret.host", 502)
+        create_modbus_conflict_issue(MagicMock(), "id", "secret name", "secret.host", "secret.2")
+        create_warmup_issue(MagicMock(), "id", "secret name")
+    assert create.call_count == 3
+    for call in create.call_args_list:
+        placeholders = async_redact_data(
+            call.kwargs["translation_placeholders"], ISSUE_KEYS_TO_REDACT
+        )
+        assert "secret" not in str(placeholders)

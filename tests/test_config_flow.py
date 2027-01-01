@@ -1133,10 +1133,6 @@ class TestConfigFlowAttributes:
         """Test ConfigFlow VERSION is set correctly."""
         assert SinapsiAlfaConfigFlow.VERSION == 3
 
-    def test_config_flow_connection_class(self) -> None:
-        """Test ConfigFlow CONNECTION_CLASS is set correctly."""
-        assert SinapsiAlfaConfigFlow.CONNECTION_CLASS == config_entries.CONN_CLASS_LOCAL_POLL
-
     def test_config_flow_domain(self) -> None:
         """Test ConfigFlow domain is sinapsi_alfa."""
         assert DOMAIN == "sinapsi_alfa"

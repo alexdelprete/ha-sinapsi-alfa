@@ -18,7 +18,7 @@ classifiers = [
 "Bug Tracker" = "https://github.com/alexdelprete/ha-sinapsi-alfa/issues"
 
 # <!-- BEGIN SHARED:repo-sync -->
-# Synced by repo-sync on 2026-12-29
+# Synced by repo-sync on 2027-01-01
 
 # Development dependencies, shared across the fleet. The pins come from the
 # template repo (requirements-fleet-pins.txt and [tool.repo-sync.tool-versions]);
@@ -32,7 +32,7 @@ classifiers = [
 # the plugin's autouse `mock_bluetooth_adapters` fixture patches.
 [project.optional-dependencies]
 dev = [
-    "homeassistant>=2026.11.0",
+    "homeassistant>=2026.12.0",
     "mdformat",
     "mdformat-gfm",
     "pre-commit",
@@ -66,7 +66,7 @@ pytest = [
     "pytest-timeout",
 ]
 dev = [
-    "homeassistant>=2026.11.0",
+    "homeassistant>=2026.12.0",
     "colorlog>=6.10.0",
     "getmac>=0.9.5",
     "modbuslink~=1.5.1",

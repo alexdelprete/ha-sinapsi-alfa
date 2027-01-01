@@ -9,9 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Minimum supported Home Assistant version raised to 2026.11.0** - the
-  integration now uses APIs introduced in Home Assistant 2026.11. The
-  Marketplace will not offer this update to installations running older cores.
+- **Minimum supported Home Assistant version raised to 2026.12.0** - the integration uses an API
+  introduced in 2026.12; the Marketplace will not offer this update to older cores.
 - **Repair issues are linked to the integration entry** - the connection,
   warm-up and Modbus-conflict issues now appear on the integration's page and
   are removed together with the entry. They are kept in step with each poll:
@@ -27,6 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Development tooling** - tests run on `pytest-homeassistant` 2026.11.0, the
   test package published by Home Assistant core, replacing
   `pytest-homeassistant-custom-component`.
+- **Marketplace connectivity filter** - the manifest declares `modbus`.
+- **Repair issues in downloaded diagnostics are redacted** - from Home Assistant 2027.1 on, the
+  device name and the hosts no longer show in the repair issues that the file holds.
+- **An unreachable device is logged once at info level, not as an error** - with the reason, and
+  once more when it answers again. Other failures, such as invalid data, are still errors.
+
+### Fixed
+
+- **Setup on Home Assistant 2027.5 and later** - removed the connection class constant that
+  Home Assistant deletes in 2027.5; with it the integration would no longer have loaded.
 
 ### Removed
 

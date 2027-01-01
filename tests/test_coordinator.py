@@ -32,7 +32,7 @@ from custom_components.sinapsi_alfa.const import (
 from custom_components.sinapsi_alfa.coordinator import SinapsiAlfaCoordinator
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.helpers.update_coordinator import UpdateFailed, UpdateFailedUnreachable
 
 from .conftest import TEST_HOST, TEST_MAC, TEST_NAME, TEST_PORT, TEST_SCAN_INTERVAL, TEST_TIMEOUT
 
@@ -1014,3 +1014,49 @@ async def test_coordinator_no_warmup_recovery_when_inactive(
 
         assert issue_state(mock_refresh_issues)["device_warmup"] is False
         mock_warmup_notify.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        SinapsiConnectionError("the device is silent", TEST_HOST, TEST_PORT),
+        SinapsiWarmupError("the device is silent"),
+    ],
+)
+async def test_outage_is_logged_once_at_info(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture, error: Exception
+) -> None:
+    """A device that cannot be reached or warms up is not an error, and is logged once."""
+    caplog.set_level("INFO")
+    with patch("custom_components.sinapsi_alfa.coordinator.SinapsiAlfaAPI") as mock_api_class:
+        mock_api_class.return_value.async_get_data = AsyncMock(side_effect=error)
+        coordinator = SinapsiAlfaCoordinator(hass, create_mock_config_entry())
+        await coordinator.async_refresh()
+        await coordinator.async_refresh()
+
+    assert isinstance(coordinator.last_exception, UpdateFailedUnreachable)
+    messages = [
+        (record.levelname, record.getMessage())
+        for record in caplog.records
+        if record.name.endswith(".coordinator") and "unavailable" in record.getMessage()
+    ]
+    assert len(messages) == 1
+    assert messages[0][0] == "INFO"
+    assert "the device is silent" in messages[0][1]
+    assert not [record for record in caplog.records if record.levelname == "ERROR"]
+
+
+@pytest.mark.parametrize("error", [SinapsiModbusError("bad reply"), ValueError("bad reply")])
+async def test_other_failures_are_logged_as_errors(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture, error: Exception
+) -> None:
+    """A device that answers but fails is logged as an error, with the reason."""
+    with patch("custom_components.sinapsi_alfa.coordinator.SinapsiAlfaAPI") as mock_api_class:
+        mock_api_class.return_value.async_get_data = AsyncMock(side_effect=error)
+        coordinator = SinapsiAlfaCoordinator(hass, create_mock_config_entry())
+        await coordinator.async_refresh()
+
+    assert type(coordinator.last_exception) is UpdateFailed
+    errors = [r.getMessage() for r in caplog.records if r.levelname == "ERROR"]
+    assert len(errors) == 1
+    assert "bad reply" in errors[0]
